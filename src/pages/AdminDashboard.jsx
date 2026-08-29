@@ -5,6 +5,7 @@ import { useToast } from '../components/Toast';
 import ActivitiesPanel from './admin/ActivitiesPanel';
 import TeamPanel from './admin/TeamPanel';
 import PostsPanel from './admin/PostsPanel';
+import SettingsPanel from './admin/SettingsPanel';
 
 const TABS = [
   { id: 'activities', label: 'Activities' },
@@ -12,6 +13,7 @@ const TABS = [
   { id: 'events', label: 'Events' },
   { id: 'publications', label: 'Publications & Reports' },
   { id: 'team', label: 'Team' },
+  { id: 'settings', label: 'Settings' },
 ];
 
 export default function AdminDashboard() {
@@ -53,6 +55,7 @@ export default function AdminDashboard() {
           {tab === 'events' && <PostsPanel type="event" showToast={showToast} />}
           {tab === 'publications' && <PostsPanel type="publication" showToast={showToast} />}
           {tab === 'team' && <TeamPanel showToast={showToast} />}
+          {tab === 'settings' && <SettingsPanel showToast={showToast} />}
         </div>
       </div>
       {ToastEl}

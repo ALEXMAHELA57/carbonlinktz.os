@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import * as Icons from 'lucide-react';
+import { getSetting } from '../lib/settings';
 
 const FOCUS_ITEMS = [
   { icon: 'Leaf', color: '#1F5C3D', label: 'Environment Conservation' },
@@ -11,17 +13,19 @@ const FOCUS_ITEMS = [
   { icon: 'BookOpen', color: '#163C2A', label: 'Research & Capacity Building' },
 ];
 
-// Swap this for your own hero photo — e.g. put a file in /public and
-// reference it as "/hero.jpg", or use a Supabase Storage public URL.
-const HERO_IMAGE_URL = '';
-
 export default function HeroSection() {
+  const [heroUrl, setHeroUrl] = useState('');
+
+  useEffect(() => {
+    getSetting('hero_image_url').then(setHeroUrl).catch(() => {});
+  }, []);
+
   return (
     <>
       <div className="hero">
         <div
           className="hero-bg"
-          style={HERO_IMAGE_URL ? { backgroundImage: `url('${HERO_IMAGE_URL}')` } : { background: 'linear-gradient(135deg,#153B29,#0e2419)' }}
+          style={heroUrl ? { backgroundImage: `url('${heroUrl}')` } : { background: 'linear-gradient(135deg,#153B29,#0e2419)' }}
         />
         <div className="hero-scrim" />
         <div className="wrap hero-inner">
