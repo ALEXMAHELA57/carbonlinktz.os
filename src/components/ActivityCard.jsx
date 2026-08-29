@@ -35,7 +35,7 @@ export function ActivityGrid({ activities, columns = 'grid-4', emptyHint }) {
     return (
       <div className="empty-state" style={{ gridColumn: '1/-1' }}>
         <h4>No activity published yet</h4>
-        <p>{emptyHint || 'Publish one from the admin dashboard and it will appear here automatically.'}</p>
+        <p>{emptyHint || 'New activity will appear here as it is published.'}</p>
       </div>
     );
   }
