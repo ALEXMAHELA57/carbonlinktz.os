@@ -17,36 +17,57 @@ export default function PostList({ posts, loading, error, emptyTitle, emptyHint 
   }
 
   return (
-    <div className="grid-2">
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
+        gap: 24,
+        alignItems: 'start',
+      }}
+    >
       {posts.map((p) => (
-        <div className="research-card" key={p.id}>
+        <article
+          key={p.id}
+          style={{
+            background: '#fff',
+            border: '1px solid var(--line)',
+            borderRadius: 10,
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
           {p.image_url && (
-            <div
-              style={{
-                width: 72, height: 72, borderRadius: 8, flexShrink: 0,
-                backgroundImage: `url('${p.image_url}')`, backgroundSize: 'cover', backgroundPosition: 'center',
-              }}
-            />
+            <a href={p.image_url} target="_blank" rel="noreferrer" style={{ display: 'block', background: 'var(--bg-soft)' }}>
+              <img
+                src={p.image_url}
+                alt={p.title}
+                loading="lazy"
+                style={{ width: '100%', height: 'auto', display: 'block' }}
+              />
+            </a>
           )}
-          <div>
-            <div className="meta" style={{ marginBottom: 8 }}>
+          <div style={{ padding: '18px 20px 22px' }}>
+            <div className="meta" style={{ marginBottom: 10 }}>
               {p.date && <span><Calendar size={12} />{formatPostDate(p.date)}</span>}
               {p.location && <span><MapPin size={12} />{p.location}</span>}
             </div>
-            <h4>{p.title}</h4>
-            <p>{p.description}</p>
+            <h4 style={{ fontSize: 18, marginBottom: 10, color: 'var(--ink)' }}>{p.title}</h4>
+            {p.description && (
+              <p style={{ fontSize: 14, whiteSpace: 'pre-line' }}>{p.description}</p>
+            )}
             {p.link_url && (
               <a
                 href={p.link_url}
                 target="_blank"
                 rel="noreferrer"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 10, fontSize: 13, fontWeight: 700, color: 'var(--brand)' }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 14, fontSize: 13, fontWeight: 700, color: 'var(--brand)' }}
               >
                 View <ExternalLink size={13} />
               </a>
             )}
           </div>
-        </div>
+        </article>
       ))}
     </div>
   );
