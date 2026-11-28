@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { formatPostDate } from '../../components/PostList';
+import { formatPostRange } from '../../components/PostList';
 import { fetchPosts, createPost, updatePost, deletePost, uploadPostImage } from '../../lib/posts';
 
 const TYPE_CONFIG = {
@@ -8,14 +8,16 @@ const TYPE_CONFIG = {
     dateLabel: 'Publish date',
     linkLabel: 'Read more link (optional)',
     showLocation: false,
+    showEndDate: false,
     emptyTitle: 'No news articles posted yet',
     emptyHint: 'Add your first press release or announcement using the form.',
   },
   event: {
     heading: 'Event',
-    dateLabel: 'Event date',
+    dateLabel: 'Start date',
     linkLabel: 'More info link (optional)',
     showLocation: true,
+    showEndDate: true,
     emptyTitle: 'No upcoming events scheduled',
     emptyHint: 'Add a workshop, training or community event using the form.',
   },
@@ -24,6 +26,7 @@ const TYPE_CONFIG = {
     dateLabel: 'Publish date',
     linkLabel: 'Document / download link',
     showLocation: false,
+    showEndDate: false,
     emptyTitle: 'No publications posted yet',
     emptyHint: 'Add a report, paper or case study — link to the PDF or hosted document.',
   },
@@ -33,6 +36,7 @@ const EMPTY_FORM = {
   title: '',
   description: '',
   date: '',
+  end_date: '',
   location: '',
   link_url: '',
   image_url: '',
@@ -49,7 +53,7 @@ export default function PostsPanel({ type, showToast }) {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
-  useEffect(() => { load(); }, [type]);
+  useEffect(() => { resetForm(); load(); }, [type]);
 
   async function load() {
     setLoading(true);
@@ -74,6 +78,7 @@ export default function PostsPanel({ type, showToast }) {
       title: p.title,
       description: p.description || '',
       date: p.date || '',
+      end_date: p.end_date || '',
       location: p.location || '',
       link_url: p.link_url || '',
       image_url: p.image_url || '',
@@ -102,9 +107,20 @@ export default function PostsPanel({ type, showToast }) {
       showToast('Give this a title first.');
       return;
     }
+    const start = form.date || new Date().toISOString().slice(0, 10);
+    if (cfg.showEndDate && form.end_date && form.end_date < start) {
+      showToast('End date cannot be before the start date.');
+      return;
+    }
     setSaving(true);
     try {
-      const payload = { ...form, type, date: form.date || new Date().toISOString().slice(0, 10) };
+      const payload = {
+        ...form,
+        type,
+        date: start,
+        // empty string is not a valid date for the database — send null instead
+        end_date: cfg.showEndDate && form.end_date ? form.end_date : null,
+      };
       if (editId) {
         await updatePost(editId, payload);
         showToast(`${cfg.heading} updated.`);
@@ -149,6 +165,17 @@ export default function PostsPanel({ type, showToast }) {
             <label>{cfg.dateLabel}</label>
             <input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
           </div>
+          {cfg.showEndDate && (
+            <div className="form-field">
+              <label>End date (optional — leave empty for a one-day event)</label>
+              <input
+                type="date"
+                value={form.end_date}
+                min={form.date || undefined}
+                onChange={(e) => setForm({ ...form, end_date: e.target.value })}
+              />
+            </div>
+          )}
           {cfg.showLocation && (
             <div className="form-field">
               <label>Location</label>
@@ -197,7 +224,7 @@ export default function PostsPanel({ type, showToast }) {
               <div className="at-row" key={p.id}>
                 <div className="at-thumb" style={p.image_url ? { backgroundImage: `url('${p.image_url}')` } : {}} />
                 <div className="at-title">{p.title}</div>
-                <div>{formatPostDate(p.date)}</div>
+                <div>{formatPostRange(p.date, p.end_date)}</div>
                 <div>{cfg.showLocation ? (p.location || '—') : (p.link_url ? 'Linked' : '—')}</div>
                 <div></div>
                 <div className="at-actions">

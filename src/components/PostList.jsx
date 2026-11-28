@@ -7,6 +7,24 @@ export function formatPostDate(d) {
   return dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+// "5 Dec 2026" for a single day, "5 – 7 Dec 2026" within one month,
+// "28 Nov – 2 Dec 2026" within one year, full dates across years.
+export function formatPostRange(start, end) {
+  if (!start) return '';
+  if (!end || end === start) return formatPostDate(start);
+  const a = new Date(`${start}T00:00:00`);
+  const b = new Date(`${end}T00:00:00`);
+  if (isNaN(a) || isNaN(b)) return `${formatPostDate(start)} – ${formatPostDate(end)}`;
+  const month = (d) => d.toLocaleDateString('en-GB', { month: 'short' });
+  if (a.getFullYear() === b.getFullYear()) {
+    if (a.getMonth() === b.getMonth()) {
+      return `${a.getDate()} – ${b.getDate()} ${month(a)} ${a.getFullYear()}`;
+    }
+    return `${a.getDate()} ${month(a)} – ${b.getDate()} ${month(b)} ${a.getFullYear()}`;
+  }
+  return `${formatPostDate(start)} – ${formatPostDate(end)}`;
+}
+
 export default function PostList({ posts, loading, error, emptyTitle, emptyHint }) {
   if (error) {
     return <div className="empty-state"><h4>Couldn't load this</h4><p>{error}</p></div>;
@@ -49,7 +67,7 @@ export default function PostList({ posts, loading, error, emptyTitle, emptyHint 
           )}
           <div style={{ padding: '18px 20px 22px' }}>
             <div className="meta" style={{ marginBottom: 10 }}>
-              {p.date && <span><Calendar size={12} />{formatPostDate(p.date)}</span>}
+              {p.date && <span><Calendar size={12} />{formatPostRange(p.date, p.end_date)}</span>}
               {p.location && <span><MapPin size={12} />{p.location}</span>}
             </div>
             <h4 style={{ fontSize: 18, marginBottom: 10, color: 'var(--ink)' }}>{p.title}</h4>
