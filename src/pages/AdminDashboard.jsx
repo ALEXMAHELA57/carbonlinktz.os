@@ -9,6 +9,7 @@ import SettingsPanel from './admin/SettingsPanel';
 
 const TABS = [
   { id: 'activities', label: 'Activities' },
+  { id: 'announcements', label: 'Announcements' },
   { id: 'news', label: 'News' },
   { id: 'events', label: 'Events' },
   { id: 'publications', label: 'Publications & Reports' },
@@ -51,6 +52,7 @@ export default function AdminDashboard() {
           </div>
 
           {tab === 'activities' && <ActivitiesPanel showToast={showToast} />}
+          {tab === 'announcements' && <PostsPanel type="announcement" showToast={showToast} />}
           {tab === 'news' && <PostsPanel type="news" showToast={showToast} />}
           {tab === 'events' && <PostsPanel type="event" showToast={showToast} />}
           {tab === 'publications' && <PostsPanel type="publication" showToast={showToast} />}

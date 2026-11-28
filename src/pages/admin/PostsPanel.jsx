@@ -3,6 +3,17 @@ import { formatPostRange } from '../../components/PostList';
 import { fetchPosts, createPost, updatePost, deletePost, uploadPostImage } from '../../lib/posts';
 
 const TYPE_CONFIG = {
+  announcement: {
+    heading: 'Announcement',
+    dateLabel: 'Show from',
+    endLabel: 'Hide after (leave empty to keep showing until you delete it)',
+    linkLabel: 'Button link (optional)',
+    showLocation: false,
+    showEndDate: true,
+    showStatus: true,
+    emptyTitle: 'No announcements yet',
+    emptyHint: 'Add a poster or notice. It pops up on the homepage between the two dates you choose.',
+  },
   news: {
     heading: 'News Article',
     dateLabel: 'Publish date',
@@ -15,6 +26,7 @@ const TYPE_CONFIG = {
   event: {
     heading: 'Event',
     dateLabel: 'Start date',
+    endLabel: 'End date (optional — leave empty for a one-day event)',
     linkLabel: 'More info link (optional)',
     showLocation: true,
     showEndDate: true,
@@ -41,6 +53,15 @@ const EMPTY_FORM = {
   link_url: '',
   image_url: '',
 };
+
+const todayLocal = () => new Date().toLocaleDateString('en-CA');
+
+function statusOf(p) {
+  const today = todayLocal();
+  if (p.date > today) return { label: 'Scheduled', color: '#8A6D2E' };
+  if (p.end_date && p.end_date < today) return { label: 'Expired', color: '#8a8f8b' };
+  return { label: 'Live', color: '#2F8132' };
+}
 
 export default function PostsPanel({ type, showToast }) {
   const cfg = TYPE_CONFIG[type];
@@ -107,7 +128,7 @@ export default function PostsPanel({ type, showToast }) {
       showToast('Give this a title first.');
       return;
     }
-    const start = form.date || new Date().toISOString().slice(0, 10);
+    const start = form.date || todayLocal();
     if (cfg.showEndDate && form.end_date && form.end_date < start) {
       showToast('End date cannot be before the start date.');
       return;
@@ -167,7 +188,7 @@ export default function PostsPanel({ type, showToast }) {
           </div>
           {cfg.showEndDate && (
             <div className="form-field">
-              <label>End date (optional — leave empty for a one-day event)</label>
+              <label>{cfg.endLabel}</label>
               <input
                 type="date"
                 value={form.end_date}
@@ -187,7 +208,7 @@ export default function PostsPanel({ type, showToast }) {
             <input value={form.link_url} onChange={(e) => setForm({ ...form, link_url: e.target.value })} placeholder="https://..." />
           </div>
           <div className="form-field">
-            <label>Image (optional)</label>
+            <label>Image {type === 'announcement' ? '(poster shown in the pop-up)' : '(optional)'}</label>
             <input type="file" accept="image/*" onChange={handleFile} disabled={uploading} />
             {uploading && <p style={{ fontSize: 12, marginTop: 6 }}>Uploading…</p>}
             {form.image_url && (
@@ -213,26 +234,29 @@ export default function PostsPanel({ type, showToast }) {
         {error && <div className="form-error">{error}</div>}
         <div className="admin-table">
           <div className="at-row head">
-            <span>Img</span><span>Title</span><span>Date</span><span>{cfg.showLocation ? 'Location' : 'Link'}</span><span></span><span>Actions</span>
+            <span>Img</span><span>Title</span><span>Date</span><span>{cfg.showLocation ? 'Location' : 'Link'}</span><span>{cfg.showStatus ? 'Status' : ''}</span><span>Actions</span>
           </div>
           {loading ? (
             <div className="empty-state"><h4>Loading…</h4></div>
           ) : !posts.length ? (
             <div className="empty-state"><h4>{cfg.emptyTitle}</h4><p>{cfg.emptyHint}</p></div>
           ) : (
-            posts.map((p) => (
-              <div className="at-row" key={p.id}>
-                <div className="at-thumb" style={p.image_url ? { backgroundImage: `url('${p.image_url}')` } : {}} />
-                <div className="at-title">{p.title}</div>
-                <div>{formatPostRange(p.date, p.end_date)}</div>
-                <div>{cfg.showLocation ? (p.location || '—') : (p.link_url ? 'Linked' : '—')}</div>
-                <div></div>
-                <div className="at-actions">
-                  <button className="icon-btn" onClick={() => startEdit(p)}>Edit</button>
-                  <button className="icon-btn danger" onClick={() => handleDelete(p.id)}>Delete</button>
+            posts.map((p) => {
+              const st = cfg.showStatus ? statusOf(p) : null;
+              return (
+                <div className="at-row" key={p.id}>
+                  <div className="at-thumb" style={p.image_url ? { backgroundImage: `url('${p.image_url}')` } : {}} />
+                  <div className="at-title">{p.title}</div>
+                  <div>{formatPostRange(p.date, p.end_date)}</div>
+                  <div>{cfg.showLocation ? (p.location || '—') : (p.link_url ? 'Linked' : '—')}</div>
+                  <div>{st && <span className="pill" style={{ background: st.color }}>{st.label}</span>}</div>
+                  <div className="at-actions">
+                    <button className="icon-btn" onClick={() => startEdit(p)}>Edit</button>
+                    <button className="icon-btn danger" onClick={() => handleDelete(p.id)}>Delete</button>
+                  </div>
                 </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </div>
