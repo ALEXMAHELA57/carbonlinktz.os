@@ -6,10 +6,12 @@ import ActivitiesPanel from './admin/ActivitiesPanel';
 import TeamPanel from './admin/TeamPanel';
 import PostsPanel from './admin/PostsPanel';
 import SettingsPanel from './admin/SettingsPanel';
+import CampaignsPanel from './admin/CampaignsPanel';
 
 const TABS = [
   { id: 'activities', label: 'Activities' },
   { id: 'announcements', label: 'Announcements' },
+  { id: 'campaigns', label: 'Badge Campaigns' },
   { id: 'news', label: 'News' },
   { id: 'events', label: 'Events' },
   { id: 'publications', label: 'Publications & Reports' },
@@ -53,6 +55,7 @@ export default function AdminDashboard() {
 
           {tab === 'activities' && <ActivitiesPanel showToast={showToast} />}
           {tab === 'announcements' && <PostsPanel type="announcement" showToast={showToast} />}
+          {tab === 'campaigns' && <CampaignsPanel showToast={showToast} />}
           {tab === 'news' && <PostsPanel type="news" showToast={showToast} />}
           {tab === 'events' && <PostsPanel type="event" showToast={showToast} />}
           {tab === 'publications' && <PostsPanel type="publication" showToast={showToast} />}

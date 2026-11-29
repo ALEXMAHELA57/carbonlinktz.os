@@ -8,6 +8,7 @@ import NewsSection from '../sections/NewsSection';
 import InvolveSection from '../sections/InvolveSection';
 import ContactSection from '../sections/ContactSection';
 import StatBar from '../components/StatBar';
+import CampaignBanner from '../components/CampaignBanner';
 import { ActivityGrid } from '../components/ActivityCard';
 import { fetchActivities } from '../lib/activities';
 import { fetchTeam } from '../lib/team';
@@ -39,6 +40,7 @@ export default function Home() {
     <main>
       <section id="home">
         <HeroSection />
+        <CampaignBanner />
 
         <div className="pad section-soft">
           <div className="wrap">
